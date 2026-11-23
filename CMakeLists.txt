@@ -1,0 +1,60 @@
+cmake_minimum_required(VERSION 3.20)
+project(MovieCatalog VERSION 1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+include(FetchContent)
+FetchContent_Declare(
+    nlohmann_json
+    URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+    DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+FetchContent_MakeAvailable(nlohmann_json)
+FetchContent_Declare(ftxui
+  GIT_REPOSITORY https://github.com/ArthurSonzogni/FTXUI
+  GIT_TAG v7.0.3  # Replace with a version, tag, or commit hash
+)
+FetchContent_MakeAvailable(ftxui)
+
+add_executable(movie_catalog
+    src/TUI_test.cpp
+)
+
+add_executable(test
+    src/main.cpp
+)
+
+target_link_libraries(movie_catalog PRIVATE nlohmann_json::nlohmann_json 
+    ftxui::screen
+    ftxui::dom
+    ftxui::component
+)
+
+target_link_libraries(test PRIVATE nlohmann_json::nlohmann_json)
+
+target_compile_features(movie_catalog PRIVATE cxx_std_17)
+target_compile_features(test PRIVATE cxx_std_17)
+
+if(MSVC)
+    target_compile_options(movie_catalog PRIVATE /W4 /permissive-)
+    target_compile_options(test PRIVATE /W4 /permissive-)
+else()
+    target_compile_options(movie_catalog PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(test PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+function(copy_data_files target_name)
+    add_custom_command(TARGET ${target_name} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CMAKE_SOURCE_DIR}/data/catalog.json
+                $<TARGET_FILE_DIR:${target_name}>/catalog.json
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                ${CMAKE_SOURCE_DIR}/data/tags.json
+                $<TARGET_FILE_DIR:${target_name}>/tags.json
+    )
+endfunction()
+
+copy_data_files(movie_catalog)
+copy_data_files(test)

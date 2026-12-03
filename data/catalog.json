@@ -1,0 +1,29 @@
+[
+    {
+        "id": 1,
+        "title": "The Matrix",
+        "genre": "Sci-Fi",
+        "year": 1999,
+        "rating": 8.7,
+        "watched": true,
+        "tag_ids": [1, 2]
+    },
+    {
+        "id": 2,
+        "title": "The Grand Budapest Hotel",
+        "genre": "Comedy",
+        "year": 2014,
+        "rating": 8.1,
+        "watched": false,
+        "tag_ids": [3]
+    },
+    {
+        "id": 3,
+        "title": "Spirited Away",
+        "genre": "Animation",
+        "year": 2001,
+        "rating": 8.6,
+        "watched": true,
+        "tag_ids": [4, 2]
+    }
+]

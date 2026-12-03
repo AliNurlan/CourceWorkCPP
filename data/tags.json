@@ -1,0 +1,8 @@
+{
+    "tags": [
+        { "id": 1, "name": "Sci-Fi" },
+        { "id": 2, "name": "Favorite" },
+        { "id": 3, "name": "To watch" },
+        { "id": 4, "name": "Animation" }
+    ]
+}

@@ -46,7 +46,11 @@ target_link_libraries(movie_catalog PRIVATE nlohmann_json::nlohmann_json
 
 )
 
-target_link_libraries(test PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(test PRIVATE nlohmann_json::nlohmann_json
+    ftxui::dom
+    ftxui::component
+    SQLiteCpp
+)
 
 target_compile_features(movie_catalog PRIVATE cxx_std_17)
 target_compile_features(test PRIVATE cxx_std_17)
@@ -60,14 +64,20 @@ else()
 endif()
 
 function(copy_data_files target_name)
-    add_custom_command(TARGET ${target_name} POST_BUILD
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                ${CMAKE_SOURCE_DIR}/data/catalog.json
-                $<TARGET_FILE_DIR:${target_name}>/catalog.json
-        COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                ${CMAKE_SOURCE_DIR}/data/tags.json
-                $<TARGET_FILE_DIR:${target_name}>/tags.json
-    )
+    if(EXISTS ${CMAKE_SOURCE_DIR}/data/catalog.json)
+        add_custom_command(TARGET ${target_name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${CMAKE_SOURCE_DIR}/data/catalog.json
+                    $<TARGET_FILE_DIR:${target_name}>/catalog.json
+        )
+    endif()
+    if(EXISTS ${CMAKE_SOURCE_DIR}/data/tags.json)
+        add_custom_command(TARGET ${target_name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${CMAKE_SOURCE_DIR}/data/tags.json
+                    $<TARGET_FILE_DIR:${target_name}>/tags.json
+        )
+    endif()
 endfunction()
 
 copy_data_files(movie_catalog)

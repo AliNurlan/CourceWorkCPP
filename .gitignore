@@ -1,5 +1,6 @@
 /build
-/data
+/docs
+/catalog.db
 STYLE.md
 BUGS.md
 TODO.md

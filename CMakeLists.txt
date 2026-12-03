@@ -18,11 +18,11 @@ FetchContent_Declare(ftxui
 )
 FetchContent_MakeAvailable(ftxui)
 
-add_executable(movie_catalog
+add_executable(test
     src/TUI_test.cpp
 )
 
-add_executable(test
+add_executable(movie_catalog
     src/main.cpp
 )
 

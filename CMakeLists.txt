@@ -36,6 +36,8 @@ add_executable(test
 
 add_executable(movie_catalog
     src/main.cpp
+    src/model.cpp
+    src/utils.cpp
 )
 
 target_link_libraries(movie_catalog PRIVATE nlohmann_json::nlohmann_json 
@@ -64,18 +66,25 @@ else()
 endif()
 
 function(copy_data_files target_name)
-    if(EXISTS ${CMAKE_SOURCE_DIR}/data/catalog.json)
+    # if(EXISTS ${CMAKE_SOURCE_DIR}/data/catalog.json)
+    #     add_custom_command(TARGET ${target_name} POST_BUILD
+    #         COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    #                 ${CMAKE_SOURCE_DIR}/data/catalog.json
+    #                 $<TARGET_FILE_DIR:${target_name}>/catalog.json
+    #     )
+    # endif()
+    # if(EXISTS ${CMAKE_SOURCE_DIR}/data/tags.json)
+    #     add_custom_command(TARGET ${target_name} POST_BUILD
+    #         COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    #                 ${CMAKE_SOURCE_DIR}/data/tags.json
+    #                 $<TARGET_FILE_DIR:${target_name}>/tags.json
+    #     )
+    # endif()
+    if(EXISTS ${CMAKE_SOURCE_DIR}/data/catalog.db)
         add_custom_command(TARGET ${target_name} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    ${CMAKE_SOURCE_DIR}/data/catalog.json
-                    $<TARGET_FILE_DIR:${target_name}>/catalog.json
-        )
-    endif()
-    if(EXISTS ${CMAKE_SOURCE_DIR}/data/tags.json)
-        add_custom_command(TARGET ${target_name} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                    ${CMAKE_SOURCE_DIR}/data/tags.json
-                    $<TARGET_FILE_DIR:${target_name}>/tags.json
+                    ${CMAKE_SOURCE_DIR}/data/catalog.db
+                    $<TARGET_FILE_DIR:${target_name}>/catalog.db
         )
     endif()
 endfunction()

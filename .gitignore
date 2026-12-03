@@ -1,8 +1,5 @@
 /build
 /docs
 /catalog.db
-STYLE.md
-BUGS.md
-TODO.md
-GOTCHAS.md
-PROJECT-DECISION.md
+*.md
+!README.md

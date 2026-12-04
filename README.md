@@ -1,6 +1,6 @@
 # Movie Catalog
 
-Console course-work project in C++17. The application keeps a movie catalog in a SQLite database (`catalog.db`) and demonstrates schema design, foreign keys, transactions, domain validation, CRUD operations, filtering, and a clean separation between domain logic and the console interface. Legacy `catalog.json` / `tags.json` files are imported once when the database is first created.
+Console course-work project in C++17. The application keeps a movie catalog in a SQLite database (`catalog.db`) and demonstrates schema design, foreign keys, transactions, domain validation, CRUD operations, filtering, and a clean separation between domain logic and the console interface.
 
 ## Contents
 
@@ -22,7 +22,7 @@ Console course-work project in C++17. The application keeps a movie catalog in a
 ## Features
 
 - load and save the whole catalog in SQLite (`catalog.db`);
-- import legacy `catalog.json` and `tags.json` once, on first database creation;
+- ~~import legacy `catalog.json` and `tags.json` once, on first database creation;~~ **Deleted**
 - add, edit and delete movies;
 - generate movie IDs automatically and never reuse deleted IDs;
 - assign existing tags or create new tags while adding a movie;
@@ -39,7 +39,6 @@ Console course-work project in C++17. The application keeps a movie catalog in a
 - CMake 3.20 or newer.
 - A C++17 compiler (MSVC 2019+, GCC 9+, Clang 10+).
 - Internet access during the **first** CMake configure, because dependencies are downloaded with `FetchContent`:
-  - `nlohmann/json` v3.11.3 (header-only, used only for the one-time legacy import);
   - `SQLiteCpp` 4.0.0 (compiled and linked into `movie_catalog`; bundled SQLite is built statically);
   - `FTXUI` v7.0.3 (fullscreen interface for the catalog).
 
@@ -114,33 +113,6 @@ The pair `(movie_id, tag_id)` is the primary key, so the same tag cannot be atta
 ### Legacy JSON import format
 
 These files are no longer the working storage. They are read only when `catalog.db` does not exist yet.
-
-`catalog.json`:
-
-```json
-[
-    {
-        "id": 1,
-        "title": "The Matrix",
-        "genre": "Sci-Fi",
-        "year": 1999,
-        "rating": 8.7,
-        "watched": true,
-        "tag_ids": [1, 2]
-    }
-]
-```
-
-`tags.json`:
-
-```json
-{
-    "tags": [
-        { "id": 1, "name": "Sci-Fi" },
-        { "id": 2, "name": "Favorite" }
-    ]
-}
-```
 
 ### How the tables relate
 
@@ -253,15 +225,7 @@ For add/edit/delete, the handler applies the operation to copies of the in-memor
 - The whole database is rewritten on every save, which is simple but inefficient.
 - There is no automatic schema migration beyond `PRAGMA user_version`.
 
-See `BUGS.md` for the maintained list and `GOTCHAS.md` for pitfalls and workarounds.
-
 ## Related documents
 
-- `BUGS.md` — known bugs, status and resolutions.
-- `GOTCHAS.md` — pitfalls, conflicts and surprises.
-- `PROJECT-DECISION.md` — accepted and planned design decisions.
-- `TODO.md` — development plan and backlog.
-- `STYLE.md` — naming, formatting and error-handling conventions.
-- `docs/tui-line-by-line-ru.md` — line-by-line explanation of the TUI implementation in Russian.
 - [`SQLiteCpp` documentation](https://srombauts.github.io/SQLiteCpp/) — SQLite wrapper reference.
-- [`nlohmann/json` documentation](https://json.nlohmann.me/) — legacy import format reference.
+- [`FTXUI` documentation](https://arthursonzogni.github.io/FTXUI/en/v6.1.2/guide/cookbook) — C++ Functional Terminal User Interface.

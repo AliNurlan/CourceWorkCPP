@@ -212,4 +212,5 @@ private:
 };
 
 void ensure_schema(SQLite::Database& db);
+void import_legacy_data(SQLite::Database& db);
 void save_all(SQLite::Database& db, const Catalog& catalog, const TagCatalog& tags);

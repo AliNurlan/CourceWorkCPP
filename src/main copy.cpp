@@ -56,7 +56,7 @@ string read_text(const string& prompt) {
 
 bool read_bool(const string& prompt) {
     while (true) {
-        const string value = lower(read_text(prompt + " (y/n): "));
+        const string value = toLowerCase(read_text(prompt + " (y/n): "));
         if (value == "y" || value == "yes") return true;
         if (value == "n" || value == "no") return false;
         cout << "Please enter y or n.\n";

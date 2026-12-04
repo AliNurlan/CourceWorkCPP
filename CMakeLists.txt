@@ -67,20 +67,20 @@ else()
 endif()
 
 function(copy_data_files target_name)
-    # if(EXISTS ${CMAKE_SOURCE_DIR}/data/catalog.json)
-    #     add_custom_command(TARGET ${target_name} POST_BUILD
-    #         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    #                 ${CMAKE_SOURCE_DIR}/data/catalog.json
-    #                 $<TARGET_FILE_DIR:${target_name}>/catalog.json
-    #     )
-    # endif()
-    # if(EXISTS ${CMAKE_SOURCE_DIR}/data/tags.json)
-    #     add_custom_command(TARGET ${target_name} POST_BUILD
-    #         COMMAND ${CMAKE_COMMAND} -E copy_if_different
-    #                 ${CMAKE_SOURCE_DIR}/data/tags.json
-    #                 $<TARGET_FILE_DIR:${target_name}>/tags.json
-    #     )
-    # endif()
+    if(EXISTS ${CMAKE_SOURCE_DIR}/data/catalog.json)
+        add_custom_command(TARGET ${target_name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${CMAKE_SOURCE_DIR}/data/catalog.json
+                    $<TARGET_FILE_DIR:${target_name}>/catalog.json
+        )
+    endif()
+    if(EXISTS ${CMAKE_SOURCE_DIR}/data/tags.json)
+        add_custom_command(TARGET ${target_name} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    ${CMAKE_SOURCE_DIR}/data/tags.json
+                    $<TARGET_FILE_DIR:${target_name}>/tags.json
+        )
+    endif()
     if(EXISTS ${CMAKE_SOURCE_DIR}/data/catalog.db)
         add_custom_command(TARGET ${target_name} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different

@@ -69,7 +69,7 @@ std::string FormInstructions(const UiState& ui_state, const UiData& data) {
         return "";
     }
 
-    std::ostringstream output;
+    std::ostringstream output; //AI: advice to use this for operating with strings
     output << ui_state.form_help << "\n\n";
     if (ui_state.request.command == "edit" || ui_state.request.command == "delete") {
         output << "Movies:\n";
@@ -121,6 +121,7 @@ std::vector<const Command*> FindMatches(const std::string& query,
     return matches;
 }
 
+//AI: this decoration function was copied
 // splits text into lines of a given width.
 std::vector<std::string> WrapLines(const std::string& value, int width) {
     std::vector<std::string> lines;
@@ -162,6 +163,7 @@ std::vector<std::string> WrapLines(const std::string& value, int width) {
 }
 
 
+//AI: Gemini modified scrollbox code from oficial guide book
 Element DrawScrollableText(const std::string& value, int& scroll_offset,
                            int width, int height) {
     const std::vector<std::string> lines = WrapLines(value, width);
@@ -315,6 +317,7 @@ void SubmitFormValue(UiState& ui_state, ScreenState& screen_state,
     CommandRequest& request = ui_state.request;
 
     if (command == "add") {
+        //AI: speeded up writing these branches
         switch (ui_state.form_step) {
         case 0: request.title = value; SetFormStep(ui_state, 1); break;
         case 1: request.genre = value; SetFormStep(ui_state, 2); break;
@@ -422,7 +425,7 @@ void SubmitFormValue(UiState& ui_state, ScreenState& screen_state,
 Element DrawScreen(ScreenState& screen_state, UiState& ui_state,
                    const std::vector<Command>& commands, Component input,
                    const UiData& ui_data) {
-    const int width = std::max(30, Terminal::Size().dimx);
+    const int width = std::max(30, Terminal::Size().dimx); //AI: help me with math for UI
     const int height = std::max(12, Terminal::Size().dimy);
     const int content_height = std::max(3, height - 11);
     const int left_width = std::max(18, width * 70 / 100);
@@ -443,7 +446,7 @@ Element DrawScreen(ScreenState& screen_state, UiState& ui_state,
 
     const int suggestion_count = std::min(5, static_cast<int>(matches.size()));
     const int suggestion_height = matches.empty() ? 0 : suggestion_count + 2;
-    const bool enough_room = height >= 16 && content_height >= suggestion_height + 2;
+    const bool enough_room = height >= 16 && content_height >= suggestion_height + 2; //AI: help
 
     Element suggestions = DrawSuggestions(matches, ui_state.selected_suggestion);
     std::string current_content = FormInstructions(ui_state, ui_data);
@@ -536,7 +539,7 @@ void DispatchCommand(const Command& command, ScreenState& screen_state,
                      UiState& ui_state, CommandHandler on_command,
                      UiDataProvider get_ui_data, ScreenInteractive& screen) {
     if (NeedsForm(command.name)) {
-        const UiData data = get_ui_data();
+        const UiData data = get_ui_data(); //AI: give me advice hot ot handle data
         if ((command.name == "edit" || command.name == "delete") && data.movies.empty()) {
             screen_state.status = "There are no movies to select.";
             return;
@@ -683,6 +686,7 @@ bool HandleEvent(Event event, ScreenState& screen_state, UiState& ui_state,
 
 } // namespace
 
+//AI: helped to implement UI to main loop
 void RunApplication(ScreenState& screen_state,
                     const std::vector<Command>& commands,
                     CommandHandler on_command,

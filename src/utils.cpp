@@ -1,5 +1,6 @@
 #include "utils.h"
 
+// **stolen** from stackoverflow
 //# Block of string functions
 std::string trim(std::string text) {
     const auto first = text.find_first_not_of(" \t\r\n");
@@ -13,4 +14,3 @@ std::string toLowerCase(std::string text) {
         [](unsigned char character) { return static_cast<char>(tolower(character)); });
     return text;
 }
-//End of the block

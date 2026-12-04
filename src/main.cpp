@@ -1,5 +1,6 @@
 #include "model.h"
 #include "utils.h"
+#include "tui.h"
 
 #include <SQLiteCpp/SQLiteCpp.h>
 
@@ -9,12 +10,15 @@
 #include <iostream>
 #include <limits>
 #include <memory>
+#include <numeric>
 #include <stdexcept>
 #include <sstream>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+#include <sstream>
+#include <iomanip>
 
 using namespace std;
 
@@ -56,7 +60,7 @@ string read_text(const string& prompt) {
 
 bool read_bool(const string& prompt) {
     while (true) {
-        const string value = lower(read_text(prompt + " (y/n): "));
+        const string value = toLowerCase(read_text(prompt + " (y/n): "));
         if (value == "y" || value == "yes") return true;
         if (value == "n" || value == "no") return false;
         cout << "Please enter y or n.\n";
@@ -145,16 +149,6 @@ void print_statistics(const Catalog& catalog) {
               << "Unwatched: " << movies.size() - watched << '\n';
 }
 
-void print_menu() {
-    cout << "\n=== Movie Catalog ===\n"
-              << "1. Show all movies\n2. Add movie\n3. Edit movie\n"
-              << "4. Delete movie\n5. Search by title or genre\n"
-              << "6. Filter by minimum rating\n7. Sort by rating\n"
-              << "8. Statistics\n9. Show tags\n10. Add tag\n"
-              << "11. Filter by tag\n12. Save\n0. Exit\n";
-}
-
-
 int main() {
     const bool database_existed = filesystem::exists(database_file_name);
 
@@ -188,70 +182,57 @@ int main() {
         return 1;
     }
 
-    while (true) {
-        print_menu();
-        const int choice = read_int("Choose an action: ");
-        try {
-            if (choice == 0) {
-                save_all(*db, catalog, tags);
-                cout << "Changes saved. Goodbye!\n";
-                return 0;
+    movie_catalog_ui::ScreenState ui;
+    const vector<movie_catalog_ui::Command> commands = {
+        {"add", "add a movie"}, {"delete", "delete a movie"},
+        {"edit", "edit a movie"}, {"filter", "filter by rating"},
+        {"help", "show available commands"}, {"list", "show all movies"},
+        {"save", "save catalog"}, {"search", "search movies"},
+        {"sort", "sort by rating"}, {"stats", "show statistics"},
+        {"tag", "filter movies by tag"}, {"tags", "show available tags"},
+        {"exit", "save and exit"}, {"?", "show available commands"}
+    };
+
+    movie_catalog_ui::RunApplication(ui, commands,
+        [&](const string& command, movie_catalog_ui::ScreenState& screen) {
+            try {
+                ostringstream output;
+                if (command == "help" || command == "?") {
+                    output << "Available commands:\n";
+                    for (const auto& item : commands) {
+                        if (item.name != "?") output << "  " << item.name << "  -  " << item.description << '\n';
+                    }
+                } else if (command == "list") {
+                    if (catalog.all().empty()) output << "No movies in catalog.";
+                    for (const Movie& movie : catalog.all()) {
+                        output << movie.id << " | " << movie.title << " | " << movie.genre
+                               << " | " << movie.year << " | " << fixed << setprecision(1)
+                               << movie.rating << " | " << (movie.watched ? "watched" : "unwatched") << " | ";
+                        for (const int tag_id : movie.tag_ids) output << tags.get(tag_id).name << ' ';
+                        output << '\n';
+                    }
+                } else if (command == "tags") {
+                    for (const Tag& tag : tags.all()) output << tag.id << " | " << tag.name << '\n';
+                    if (tags.all().empty()) output << "No tags available.";
+                } else if (command == "stats") {
+                    const auto& movies = catalog.all();
+                    const double average = movies.empty() ? 0.0 :
+                        accumulate(movies.begin(), movies.end(), 0.0,
+                            [](double total, const Movie& movie) { return total + movie.rating; }) / movies.size();
+                    output << "Movies: " << movies.size() << "\nAverage rating: " << fixed
+                           << setprecision(2) << average;
+                } else if (command == "save" || command == "exit") {
+                    save_all(*db, catalog, tags);
+                    output << "Catalog saved.";
+                } else {
+                    output << "The '" << command << "' command is selected. Its data-entry form is not wired to the TUI yet.";
+                }
+                screen.current_content = output.str();
+                if (command == "exit") screen.status = "Catalog saved. Close the window with Ctrl+C.";
+            } catch (const SQLite::Exception& error) {
+                throw runtime_error(string("Database error: ") + error.what());
             }
-            if (choice == 1) {
-                print_movies(catalog.all(), tags);
-            } else if (choice == 2) {
-                const int id = catalog.add(read_movie(tags), tags);
-                save_all(*db, catalog, tags);
-                cout << "Movie added with ID " << id << ".\n";
-            } else if (choice == 3) {
-                const int id = read_int("ID to edit: ");
-                catalog.update(id, read_movie(tags, id), tags);
-                save_all(*db, catalog, tags);
-                cout << "Movie updated.\n";
-            } else if (choice == 4) {
-                catalog.remove(read_int("ID to delete: "));
-                save_all(*db, catalog, tags);
-                cout << "Movie deleted.\n";
-            } else if (choice == 5) {
-                print_movies(catalog.search(read_text("Search text: ")), tags);
-            } else if (choice == 6) {
-                print_movies(catalog.by_rating(read_double("Minimum rating: ")), tags);
-            } else if (choice == 7) {
-                auto sorted = catalog.all();
-                sort(sorted.begin(), sorted.end(),
-                    [](const Movie& left, const Movie& right) { return left.rating > right.rating; });
-                print_movies(sorted, tags);
-            } else if (choice == 8) {
-                print_statistics(catalog);
-            } else if (choice == 9) {
-                cout << "\nTags:\n";
-                for (const Tag& tag : tags.all()) {
-                    cout << tag.id << ". " << tag.name << '\n';
-                }
-            } else if (choice == 10) {
-                const int id = tags.add(read_text("New tag name: "));
-                save_all(*db, catalog, tags);
-                cout << "Tag added with ID " << id << ".\n";
-            } else if (choice == 11) {
-                cout << "\nTags:\n";
-                for (const Tag& tag : tags.all()) {
-                    cout << tag.id << ". " << tag.name << '\n';
-                }
-                const int tag_id = read_int("Tag ID: ");
-                if (!tags.contains(tag_id)) {
-                    throw invalid_argument("Unknown tag ID.");
-                }
-                print_movies(catalog.by_tag(tag_id), tags);
-            } else if (choice == 12) {
-                save_all(*db, catalog, tags);
-                cout << "Catalog and tags saved.\n";
-            } else {
-                cout << "Unknown menu option.\n";
-            }
-        } catch (const SQLite::Exception& error) {
-            cout << "Database error: " << error.what() << '\n';
-        } catch (const exception& error) {
-            cout << "Error: " << error.what() << '\n';
-        }
-    }
+        });
+    save_all(*db, catalog, tags);
+    return 0;
 }

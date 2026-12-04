@@ -8,7 +8,7 @@ std::string trim(std::string text) {
     return text.substr(first, last - first + 1);
 }
 
-std::string lower(std::string text) {
+std::string toLowerCase(std::string text) {
     transform(text.begin(), text.end(), text.begin(),
         [](unsigned char character) { return static_cast<char>(tolower(character)); });
     return text;

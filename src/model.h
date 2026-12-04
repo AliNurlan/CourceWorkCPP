@@ -65,9 +65,9 @@ public:
         if (name.empty()) {
             throw std::invalid_argument("Tag name cannot be empty.");
         }
-        const std::string normalized = lower(name);
+        const std::string normalized = toLowerCase(name);
         if (std::any_of(tags_.begin(), tags_.end(), [&normalized](const Tag& tag) {
-                return lower(tag.name) == normalized;
+                return toLowerCase(tag.name) == normalized;
             })) {
             throw std::invalid_argument("A tag with this name already exists.");
         }
@@ -170,11 +170,11 @@ public:
     }
 
     std::vector<Movie> search(const std::string& query) const {
-        const std::string needle = lower(query);
+        const std::string needle = toLowerCase(query);
         std::vector<Movie> result;
         for (const Movie& movie : movies_) {
-            if (lower(movie.title).find(needle) != std::string::npos ||
-                lower(movie.genre).find(needle) != std::string::npos) {
+            if (toLowerCase(movie.title).find(needle) != std::string::npos ||
+                toLowerCase(movie.genre).find(needle) != std::string::npos) {
                 result.push_back(movie);
             }
         }

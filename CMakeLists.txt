@@ -38,6 +38,7 @@ add_executable(movie_catalog
     src/main.cpp
     src/model.cpp
     src/utils.cpp
+    src/tui.cpp
 )
 
 target_link_libraries(movie_catalog PRIVATE nlohmann_json::nlohmann_json 
